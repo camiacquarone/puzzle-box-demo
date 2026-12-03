@@ -584,7 +584,7 @@
 
         <!-- action labels -->
         <text class="lbl u" id="lbl1" x="223" y="40" text-anchor="middle">
-          TAP × 2
+          TAP <tspan font-family="Inter, sans-serif" font-weight="700">×</tspan> 2
         </text>
         <text class="lbl n" id="lbl3" x="138" y="22" text-anchor="middle">
           KEY REMOVED
@@ -607,16 +607,32 @@
 
         <!-- the model's hand (pointer) -->
         <g id="hand" class="t" opacity="0">
-          <circle
-            r="20"
-            fill="#3a3a3a"
-            fill-opacity=".12"
-            stroke="#3a3a3a"
-            stroke-width="3"
-          />
-          <circle id="handDot" class="c" r="6" fill="#3a3a3a" />
+      <g id="handInner" class="t">
+        <g transform="rotate(-22) scale(1.15)" stroke="#3a3a3a" stroke-width="2.6" stroke-linejoin="round">
+          <!-- pointing pose: fingertip at (0,0) -->
+          <g id="posePoint">
+            <rect x="-7" y="-1" width="14" height="42" rx="7" fill="#f6cfae"/>
+            <rect x="-11" y="28" width="46" height="40" rx="13" fill="#f6cfae"/>
+            <rect x="6" y="25" width="11" height="17" rx="5.5" fill="#f6cfae"/>
+            <rect x="16" y="27" width="11" height="17" rx="5.5" fill="#f6cfae"/>
+            <rect x="26" y="30" width="10" height="16" rx="5" fill="#f6cfae"/>
+            <rect x="-22" y="38" width="15" height="25" rx="7.5" fill="#f6cfae" transform="rotate(-28 -14 50)"/>
+            <rect x="-9" y="64" width="42" height="22" rx="5" fill="#afb4eb"/>
+          </g>
+          <!-- gripping pose: knuckles at (0,0) -->
+          <g id="poseGrab" style="display:none">
+            <rect x="-14" y="6" width="48" height="44" rx="14" fill="#f6cfae"/>
+            <rect x="-14" y="-3" width="12.5" height="20" rx="6.25" fill="#f6cfae"/>
+            <rect x="-2" y="-4" width="12.5" height="21" rx="6.25" fill="#f6cfae"/>
+            <rect x="10" y="-3" width="12.5" height="20" rx="6.25" fill="#f6cfae"/>
+            <rect x="22" y="0" width="11.5" height="18" rx="5.75" fill="#f6cfae"/>
+            <rect x="-19" y="18" width="34" height="13" rx="6.5" fill="#f6cfae"/>
+            <rect x="-11" y="46" width="44" height="22" rx="5" fill="#afb4eb"/>
+          </g>
         </g>
-      </svg>
+      </g>
+    </g>
+  </svg>
 
       <aside class="fade" id="side"></aside>
     </main>
@@ -878,16 +894,15 @@
       const handTo = (ctx, x, y, ms = 750) => handPath(ctx, [[x, y]], ms);
 
       function press() {
-        $("#handDot").animate(
-          [
-            { transform: "scale(1)" },
-            { transform: "scale(1.9)" },
-            { transform: "scale(1)" },
-          ],
-          { duration: 260, easing: "ease-out" },
-        );
-      }
-      function ripple() {
+  $('#handInner').animate([{ transform: 'scale(1)' }, { transform: 'scale(.86)' }, { transform: 'scale(1)' }],
+    { duration: 260, easing: 'ease-out' });
+}
+function pose(p) {
+  $('#posePoint').style.display = p === 'grab' ? 'none' : '';
+  $('#poseGrab').style.display = p === 'grab' ? '' : 'none';
+}
+
+function ripple() {
         $("#ripple").animate(
           [
             { transform: "scale(1)", opacity: 0.95 },
@@ -921,7 +936,7 @@
         },
         2: async (c) => {
           await handTo(c, 78, 237, 850);
-          press();
+          pose('grab'); press();
           await c.w(250);
           $("#arrow").style.opacity = 1;
           applyState(stateFor(2));
@@ -929,7 +944,7 @@
         },
         3: async (c) => {
           await handTo(c, 95, 233, 850);
-          press();
+          pose('grab'); press();
           await c.w(250);
           applyState(stateFor(3));
           await handTo(c, 142, 57, 900);
@@ -950,7 +965,7 @@
         },
         5: async (c) => {
           await handTo(c, 142, 57, 850);
-          press();
+          pose('grab'); press();
           await c.w(250);
           applyState(stateFor(5));
           await handTo(c, 495, 231, 900);
@@ -971,7 +986,7 @@
         },
         7: async (c) => {
           await handTo(c, 495, 231 + 55, 850);
-          press();
+          pose('grab'); press();
           await c.w(250);
           applyState(stateFor(7));
           const pts = [];
@@ -984,7 +999,7 @@
         },
         8: async (c) => {
           await handTo(c, 560, 92, 850);
-          press();
+          pose('grab'); press();
           await c.w(250);
           applyState(stateFor(8));
           await handTo(c, 560, 39, 1000);
@@ -993,7 +1008,7 @@
         9: async (c) => {
           const grab = [352, 200];
           await handTo(c, grab[0], grab[1], 850);
-          press();
+          pose('grab'); press();
           await c.w(250);
           const keys = [
             [0, 0, 0],
@@ -1113,6 +1128,7 @@
           hideLabels();
           applyState(stateFor(Math.max(0, i - 1)), true);
           placeHand(HAND_REST, false);
+    pose('point');
         });
         if (i === 0) {
           if (playing) {
